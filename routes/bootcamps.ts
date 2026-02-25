@@ -6,7 +6,7 @@ import {
   createBootcamp,
   updateBootcamp,
   deleteBootcamp,
-} from "../controllers/bootcamps.js";
+} from "../controllers/bootcamp.js";
 
 const router = express.Router();
 
