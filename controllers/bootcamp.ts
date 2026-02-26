@@ -23,7 +23,8 @@ export const getBootcamp: RequestHandler = async (req, res, next) => {
   try {
     const bootcamp = await Bootcamp.findById(req.params.id);
 
-    // if the id has the correct format but it doesn't exist
+    // if it doesn't exist it doesn't give an error
+    // so an error response is created
     if (!bootcamp)
       return next(
         new ErrorResponse(
@@ -31,11 +32,10 @@ export const getBootcamp: RequestHandler = async (req, res, next) => {
           404,
         ),
       );
+
     res.status(200).json({ success: true, data: bootcamp });
   } catch (err) {
-    next(
-      new ErrorResponse(`Bootcamp not found with id of ${req.params.id}`, 404),
-    );
+    next(err);
   }
 };
 
@@ -46,11 +46,8 @@ export const createBootcamp: RequestHandler = async (req, res, next) => {
   try {
     const bootcamp = await Bootcamp.create(req.body);
     res.status(201).json({ success: true, data: bootcamp });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error instanceof Error ? error.message : error,
-    });
+  } catch (err) {
+    next(err);
   }
 };
 
@@ -65,17 +62,16 @@ export const updateBootcamp: RequestHandler = async (req, res, next) => {
     });
 
     if (!bootcamp)
-      return res.status(400).json({
-        success: false,
-        error: "Instance not found",
-      });
+      return next(
+        new ErrorResponse(
+          `Bootcamp not found with id of ${req.params.id}`,
+          404,
+        ),
+      );
 
     res.status(200).json({ success: true, data: bootcamp });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error instanceof Error ? error.message : error,
-    });
+  } catch (err) {
+    next(err);
   }
 };
 
@@ -87,16 +83,15 @@ export const deleteBootcamp: RequestHandler = async (req, res, next) => {
     const bootcamp = await Bootcamp.findByIdAndDelete(req.params.id);
 
     if (!bootcamp)
-      return res.status(400).json({
-        success: false,
-        error: "Cannot delete instance",
-      });
+      return next(
+        new ErrorResponse(
+          `Bootcamp not found with id of ${req.params.id}`,
+          404,
+        ),
+      );
 
     res.status(200).json({ success: true, data: {} });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error instanceof Error ? error.message : error,
-    });
+  } catch (err) {
+    next(err);
   }
 };

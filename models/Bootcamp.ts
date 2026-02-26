@@ -34,7 +34,7 @@ const BootcampSchema = new mongoose.Schema({
   },
   address: {
     type: String,
-    required: [true, "Please add an address"],
+    required: [true, "Add an address, please"],
   },
   location: {
     // GeoJSON Point
