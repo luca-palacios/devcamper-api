@@ -1,5 +1,6 @@
-import type { RequestHandler } from "express";
 import Bootcamp from "../models/Bootcamp.js";
+import type { RequestHandler } from "express";
+import ErrorResponse from "../utils/errorResponse.js";
 
 // @desc    Get all bootcamps
 // @route   GET /api/v1/bootcamps
@@ -10,11 +11,8 @@ export const getBootcamps: RequestHandler = async (req, res, next) => {
     res
       .status(200)
       .json({ success: true, count: bootcamps.length, data: bootcamps });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error instanceof Error ? error.message : error,
-    });
+  } catch (err) {
+    next(err);
   }
 };
 
@@ -27,16 +25,17 @@ export const getBootcamp: RequestHandler = async (req, res, next) => {
 
     // if the id has the correct format but it doesn't exist
     if (!bootcamp)
-      return res.status(400).json({
-        success: false,
-        error: "Instance not found",
-      });
+      return next(
+        new ErrorResponse(
+          `Bootcamp not found with id of ${req.params.id}`,
+          404,
+        ),
+      );
     res.status(200).json({ success: true, data: bootcamp });
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error instanceof Error ? error.message : error,
-    });
+  } catch (err) {
+    next(
+      new ErrorResponse(`Bootcamp not found with id of ${req.params.id}`, 404),
+    );
   }
 };
 
