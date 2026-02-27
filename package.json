@@ -11,16 +11,19 @@
     "start": "set NODE_ENV=production&&tsx server.ts"
   },
   "dependencies": {
+    "@sindresorhus/slugify": "^3.0.0",
     "colors": "^1.4.0",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "mongoose": "^9.2.2",
-    "morgan": "^1.10.1"
+    "morgan": "^1.10.1",
+    "node-geocoder": "^4.4.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/morgan": "^1.9.10",
     "@types/node": "^25.3.0",
+    "@types/node-geocoder": "^4.2.6",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }

@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from "express";
+// extended class of Error with statusCode and custom message
 import ErrorResponse from "../utils/errorResponse.js";
 import mongoose from "mongoose";
 
@@ -7,7 +8,7 @@ const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   error.message = err.message;
 
   // log to console for dev
-  console.log(err.errors);
+  console.log(err);
 
   // mongoose bad objectId
   // if id has an invalid format, create a new error

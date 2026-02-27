@@ -1,14 +1,11 @@
+import "./utils/config.js";
 import express from "express";
-import dotenv from "dotenv";
 import bootcamps from "./routes/bootcamps.js";
 import morgan from "morgan";
 import colors from "colors";
 import connectDB from "./config/db.js";
 import { Error as MongooseError } from "mongoose";
 import errorHandler from "./middleware/error.js";
-
-// load env vars
-dotenv.config({ path: "./config/config.env" });
 
 // port variable
 const PORT = process.env.PORT || 5000;

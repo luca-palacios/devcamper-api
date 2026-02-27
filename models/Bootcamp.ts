@@ -1,6 +1,14 @@
-import mongoose from "mongoose";
+import {
+  Schema,
+  model,
+  type InferSchemaType,
+  type HydratedDocument,
+} from "mongoose";
 
-const BootcampSchema = new mongoose.Schema({
+import slugify from "@sindresorhus/slugify";
+import geocoder from "../utils/geocoder.js";
+
+const BootcampSchema = new Schema({
   name: {
     type: String,
     required: [true, "Add a name, please"],
@@ -98,4 +106,36 @@ const BootcampSchema = new mongoose.Schema({
   },
 });
 
-export default mongoose.model("Bootcamp", BootcampSchema);
+type Bootcamp = InferSchemaType<typeof BootcampSchema>;
+type BootcampDocument = HydratedDocument<Bootcamp>;
+
+// automatic filling of slug property
+BootcampSchema.pre<BootcampDocument>("save", async function () {
+  this.slug = slugify(this.name, { lowercase: true });
+});
+
+// geocode & create location field
+BootcampSchema.pre<BootcampDocument>("save", async function () {
+  // callback of geocoder
+  const loc = await geocoder.geocode(this.address);
+
+  if (!loc || loc.length === 0) {
+    throw new Error(`Address not resolved: ${this.address}`);
+  }
+
+  this.location = {
+    type: "Point",
+    coordinates: [loc[0]?.longitude!, loc[0]?.latitude!],
+    formattedAddress: loc[0]?.formattedAddress!,
+    street: loc[0]?.streetName!,
+    city: loc[0]?.city!,
+    state: loc[0]?.stateCode!,
+    zipcode: loc[0]?.zipcode!,
+    country: loc[0]?.countryCode!,
+  };
+
+  // do not save address in DB
+  this.set("address", undefined);
+});
+
+export default model<Bootcamp>("Bootcamp", BootcampSchema);
