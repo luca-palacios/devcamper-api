@@ -7,8 +7,10 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "dev": "tsx watch server.ts",
-    "start": "set NODE_ENV=production&&tsx server.ts"
+    "dev": "tsx watch ./src/server.ts",
+    "start": "set NODE_ENV=production&&tsx ./src/server.ts",
+    "seed": "tsx ./src/seeder.ts -i",
+    "build": "tsc"
   },
   "dependencies": {
     "@sindresorhus/slugify": "^3.0.0",
