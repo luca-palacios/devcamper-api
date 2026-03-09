@@ -7,22 +7,28 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "dev": "tsx watch ./src/server.ts",
+    "dev": "set NODE_ENV=development&&tsx watch ./src/server.ts",
     "start": "set NODE_ENV=production&&tsx ./src/server.ts",
-    "seed": "tsx ./src/seeder.ts -i",
+    "seed:install": "set NODE_ENV=development&&tsx ./src/seeder.ts -i",
+    "seed:delete": "set NODE_ENV=development&&tsx ./src/seeder.ts -d",
     "build": "tsc"
   },
   "dependencies": {
     "@sindresorhus/slugify": "^3.0.0",
+    "argon2": "^0.44.0",
     "colors": "^1.4.0",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
+    "express-fileupload": "^1.5.2",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.2.2",
     "morgan": "^1.10.1",
     "node-geocoder": "^4.4.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
+    "@types/express-fileupload": "^1.5.1",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/morgan": "^1.9.10",
     "@types/node": "^25.3.0",
     "@types/node-geocoder": "^4.2.6",

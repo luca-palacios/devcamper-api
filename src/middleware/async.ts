@@ -1,17 +1,11 @@
 // to avoid using try & catch in every async process
-import type { Request, Response, NextFunction } from "express";
+import type { Request, RequestHandler, Response, NextFunction } from "express";
 
-export const asyncHandler =
-  <P = any, ResBody = any, ReqBody = any, ReqQuery = any>(
-    fn: (
-      req: Request<P, ResBody, ReqBody, ReqQuery>,
-      res: Response<ResBody>,
-      next: NextFunction,
-    ) => Promise<any>,
-  ) =>
-  (
-    req: Request<P, ResBody, ReqBody, ReqQuery>,
-    res: Response<ResBody>,
-    next: NextFunction,
-  ) =>
-    fn(req, res, next).catch(next);
+export const asyncHandler = <Req extends Request = Request, ResBody = any>(
+  fn: (req: Req, res: Response<ResBody>, next: NextFunction) => Promise<any>,
+): RequestHandler => {
+  return (req, res, next) => {
+    // TypeScript ahora sabe que fn acepta cualquier req que extienda Request
+    fn(req as Req, res, next).catch(next);
+  };
+};

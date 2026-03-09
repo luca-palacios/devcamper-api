@@ -4,7 +4,11 @@ import "./utils/config.js";
 import fs from "fs";
 import mongoose from "mongoose";
 import colors from "colors";
+
 import Bootcamp from "./models/Bootcamp.js";
+import Course from "./models/Course.js";
+import { User } from "./models/User.js";
+
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -26,10 +30,20 @@ const bootcamps = JSON.parse(
   fs.readFileSync(`${__dirName}/_data/bootcamps.json`, "utf-8"),
 );
 
+const courses = JSON.parse(
+  fs.readFileSync(`${__dirName}/_data/courses.json`, "utf-8"),
+);
+
+const users = JSON.parse(
+  fs.readFileSync(`${__dirName}/_data/users.json`, "utf-8"),
+);
+
 // import into DB
 const importData = async () => {
   try {
     await Bootcamp.create(bootcamps);
+    await Course.create(courses);
+    await User.create(courses);
     console.log("Data imported...".green.inverse);
     process.exit();
   } catch (err) {
@@ -40,6 +54,8 @@ const importData = async () => {
 const deleteData = async () => {
   try {
     await Bootcamp.deleteMany();
+    await Course.deleteMany();
+    await User.deleteMany();
     console.log("Data deleted...".red.inverse);
     process.exit();
   } catch (err) {

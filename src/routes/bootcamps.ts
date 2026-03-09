@@ -6,16 +6,38 @@ import {
   createBootcamp,
   updateBootcamp,
   deleteBootcamp,
-} from "../controllers/bootcamp.js";
+  getBootcampsInRadius,
+  uploadPhotoBootcamp,
+} from "../controllers/bootcamps.js";
+
+// include other resource routers: 'course router'
+import courseRouter from "./courses.js";
+import advancedResults from "../middleware/advancedResults.js";
+import Bootcamp from "../models/Bootcamp.js";
+import { authorize, protect } from "../middleware/auth.js";
 
 const router = express.Router();
 
+// re-routing into other resource router
+router.use("/:bootcampId/courses", courseRouter);
+
 // routing of different resources considering controllers
-router.route("/").get(getBootcamps).post(createBootcamp);
+router
+  .route("/")
+  .get(advancedResults(Bootcamp, { path: "courses" }), getBootcamps)
+  .post(protect, authorize("publisher", "admin"), createBootcamp);
+
+// route to load photo, needs protection
+router
+  .route("/:id/photo")
+  .put(protect, authorize("publisher", "admin"), uploadPhotoBootcamp);
+
 router
   .route("/:id")
   .get(getBootcamp)
-  .put(updateBootcamp)
-  .delete(deleteBootcamp);
+  .put(protect, authorize("publisher", "admin"), updateBootcamp)
+  .delete(protect, authorize("publisher", "admin"), deleteBootcamp);
+
+router.route("/radius/:zipcode/:distance").get(getBootcampsInRadius);
 
 export default router;
