@@ -1,12 +1,11 @@
-import { User, type IUserDocument } from "../models/User.js";
-import type { RequestHandler, Response } from "express";
-import type { Request as CoreRequest } from "express-serve-static-core";
+import { User } from "../models/User.js";
+import type { RequestHandler } from "express";
 import ErrorResponse from "../utils/errorResponse.js";
 import { asyncHandler } from "../middleware/async.js";
-
-interface AuthRequest extends CoreRequest {
-  user?: IUserDocument | null;
-}
+import type { AuthRequest } from "../types/auth-request.js";
+import sendTokenResponse from "../utils/sendTokenResponse.js";
+import sendEmail from "../utils/sendEmail.js";
+import crypto, { type BinaryLike } from "crypto";
 
 // @desc    Register user
 // @route   POST /api/v1/auth/register
@@ -72,25 +71,137 @@ export const getMe = asyncHandler(async (req: AuthRequest, res, next) => {
   res.status(200).json({ sucess: true, data: user });
 });
 
-// Get token from model, create cookie and send response
-const sendTokenResponse = (
-  user: IUserDocument,
-  statusCode: number,
-  res: Response,
-): void => {
-  // create token
-  const token = user.getSignedJwtToken();
+// @desc    Update user details
+// @route   PUT /api/v1/auth/details
+// @access  Private
+export const updateDetails = asyncHandler(
+  async (req: AuthRequest, res, next) => {
+    const fieldsToUpdate = {
+      name: req.body.name,
+      email: req.body.email,
+    };
 
-  const options = {
-    expires: new Date(
-      Date.now() + Number(process.env.JWT_COOKIE_EXPIRE) * 24 * 60 * 60 * 1000,
-    ),
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-  };
+    // req.user.id comes from token processed in middleware
+    const user = await User.findByIdAndUpdate(req.user?.id, fieldsToUpdate, {
+      new: true,
+      runValidators: true,
+    });
 
-  res
-    .status(statusCode)
-    .cookie("token", token, options)
-    .json({ success: true, token });
-};
+    if (!user) {
+      return next(new ErrorResponse(`User ${req.user?.id} not found`, 401));
+    }
+
+    res.status(200).json({ sucess: true, data: user });
+  },
+);
+
+// @desc    Update password
+// @route   PUT /api/v1/auth/password
+// @access  Private
+export const updatePassword = asyncHandler(
+  async (req: AuthRequest, res, next) => {
+    const user = await User.findById(req.user?.id).select("+password");
+
+    if (!user) {
+      return next(new ErrorResponse(`User ${req.user?.id} not found`, 401));
+    }
+
+    // check current password
+    const isPassword = await user?.matchPassword(req.body.currentPassword);
+
+    if (!isPassword) {
+      return next(new ErrorResponse(`Incorrect Password`, 401));
+    }
+
+    // client sends 'currentPassword' and 'newPassword'
+    user.password = req.body.newPassword;
+
+    // save set data to database
+    await user.save();
+
+    //create token and send response because there is a new password
+    sendTokenResponse(user, 200, res);
+  },
+);
+
+// @desc    Request an email to reset password
+// @route   POST /api/v1/auth/forgot
+// @access  Private
+export const forgotPassword = asyncHandler(
+  async (req: AuthRequest, res, next) => {
+    // find user by email
+    const user = await User.findOne({ email: req.body.email });
+
+    if (!user) {
+      return next(new ErrorResponse(`There is no user with that email`, 404));
+    }
+
+    // get reset token
+    const resetToken = user.getResetPasswordToken();
+
+    // save the changes in database
+    await user.save({ validateBeforeSave: false });
+
+    // create reset url
+    const resetUrl = `${req.protocol}://${req.get("host")}/api/v1/auth/reset/${resetToken}`;
+
+    const message = `You are receiving this email because you (or someone else) has requested the reseet of a password. Please make a PUT request to: \n\n ${resetUrl}`;
+
+    try {
+      await sendEmail({
+        email: user.email,
+        subject: "Password Reset Token",
+        message,
+      });
+
+      res.status(200).json({ sucess: true, data: "Email sent successfully" });
+    } catch (err) {
+      console.error(err);
+      // clean reset variables
+      user.resetPasswordToken = undefined;
+      user.resetPasswordExpire = undefined;
+
+      await user.save({ validateBeforeSave: false });
+      return next(new ErrorResponse("Email could not be sent", 500));
+    }
+  },
+);
+
+// @desc    Reset password
+// @route   PUT /api/v1/auth/reset/:resetToken
+// @access  Public
+export const resetPassword = asyncHandler(
+  async (req: AuthRequest, res, next) => {
+    if (!req.params.resetToken) {
+      return next(new ErrorResponse("Invalid Token", 400));
+    }
+
+    // get hashed Token
+    const resetPasswordToken = crypto
+      .createHash("sha256")
+      .update(req.params.resetToken as string)
+      .digest("hex");
+
+    // find the user with that non-expired token
+    const user = await User.findOne({
+      resetPasswordToken,
+      resetPasswordExpire: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return next(new ErrorResponse(`Invalid Token`, 400));
+    }
+
+    // set new password
+    user.password = req.body.password;
+
+    // clean reset variables
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
+
+    await user.save({ validateBeforeSave: false });
+
+    //create token and send response
+    sendTokenResponse(user, 200, res);
+  },
+);

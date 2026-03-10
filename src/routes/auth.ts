@@ -1,5 +1,13 @@
 import express from "express";
-import { getMe, loginUser, registerUser } from "../controllers/auth.js";
+import {
+  forgotPassword,
+  getMe,
+  loginUser,
+  registerUser,
+  resetPassword,
+  updateDetails,
+  updatePassword,
+} from "../controllers/auth.js";
 import { protect } from "../middleware/auth.js";
 
 const router = express.Router();
@@ -10,5 +18,9 @@ const router = express.Router();
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.get("/me", protect, getMe);
+router.put("/details", protect, updateDetails);
+router.put("/password", protect, updatePassword);
+router.post("/forgot", forgotPassword);
+router.put("/reset/:resetToken", resetPassword);
 
 export default router;
