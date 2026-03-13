@@ -3,6 +3,7 @@ import express from "express";
 import bootcamps from "./routes/bootcamps.js";
 import courses from "./routes/courses.js";
 import auth from "./routes/auth.js";
+import users from "./routes/users.js";
 import morgan from "morgan";
 import colors from "colors";
 import connectDB from "./config/db.js";
@@ -11,6 +12,7 @@ import errorHandler from "./middleware/error.js";
 import fileUpload from "express-fileupload";
 import path from "node:path";
 import { fileURLToPath } from "url";
+import notFoundHandler from "./middleware/notFound.js";
 
 const __fileName = fileURLToPath(import.meta.url);
 const __dirName = path.dirname(__fileName);
@@ -42,6 +44,10 @@ app.use(express.static(path.join(__dirName, "public")));
 app.use("/api/v1/bootcamps", bootcamps);
 app.use("/api/v1/courses", courses);
 app.use("/api/v1/auth", auth);
+app.use("/api/v1/auth/users", users);
+
+// not-found-route handling
+app.use(notFoundHandler);
 
 // mount the next route, error handling
 app.use(errorHandler);
