@@ -34,6 +34,11 @@ export const getCourse: RequestHandler = asyncHandler(
       select: "name description",
     });
 
+    if (!course)
+      return next(
+        new ErrorResponse(`Course not found with id of ${req.params.id}`, 404),
+      );
+
     // routing 'api/v1/bootcamps/:bootcampId/courses
     if (req.params.bootcampId) {
       const bootcamp = await Bootcamp.findById(req.params.bootcampId);
@@ -56,11 +61,6 @@ export const getCourse: RequestHandler = asyncHandler(
         );
       }
     }
-
-    if (!course)
-      return next(
-        new ErrorResponse(`Course not found with id of ${req.params.id}`, 404),
-      );
 
     res.status(200).json({ success: true, data: course });
   },
@@ -87,7 +87,7 @@ export const addCourse: RequestHandler = asyncHandler(
     }
 
     // check if user owns bootcamp, if not, not allow to create courses
-    if (req.user?._id.equals(bootcamp.user) && req.user?.role !== "admin")
+    if (!req.user?._id.equals(bootcamp.user) && req.user?.role !== "admin")
       return next(
         new ErrorResponse(
           `User ${req.user?.id} is not authorized to create course to bootcamp ${req.params.bootcampId}`,
@@ -109,6 +109,12 @@ export const updateCourse: RequestHandler = asyncHandler(
   async (req: AuthRequest, res, next) => {
     let course = await Course.findById(req.params.id);
 
+    if (!course) {
+      return next(
+        new ErrorResponse(`Course not found with id of ${req.params.id}`, 404),
+      );
+    }
+
     // routing 'api/v1/bootcamps/:bootcampId/courses
     if (req.params.bootcampId) {
       const bootcamp = await Bootcamp.findById(req.params.bootcampId);
@@ -122,15 +128,6 @@ export const updateCourse: RequestHandler = asyncHandler(
         );
       }
 
-      // check if user owns bootcamp, if not, not allow to create courses
-      if (req.user?._id.equals(bootcamp.user) && req.user?.role !== "admin")
-        return next(
-          new ErrorResponse(
-            `User ${req.user?.id} is not authorized to update course ${req.params.id}`,
-            401,
-          ),
-        );
-
       if (course?.bootcamp._id.toString() !== req.params.bootcampId) {
         return next(
           new ErrorResponse(
@@ -141,14 +138,8 @@ export const updateCourse: RequestHandler = asyncHandler(
       }
     }
 
-    if (!course) {
-      return next(
-        new ErrorResponse(`Course not found with id of ${req.params.id}`, 404),
-      );
-    }
-
-    // check if user owns course, if not, not allow to create courses
-    if (req.user?._id.equals(course.user) && req.user?.role !== "admin")
+    // check if user owns course, if not, not allow to update courses
+    if (!req.user?._id.equals(course.user) && req.user?.role !== "admin")
       return next(
         new ErrorResponse(
           `User ${req.user?.id} is not authorized to update course ${req.params.id}`,
@@ -173,6 +164,12 @@ export const deleteCourse: RequestHandler = asyncHandler(
   async (req: AuthRequest, res, next) => {
     const course = await Course.findById(req.params.id);
 
+    if (!course) {
+      return next(
+        new ErrorResponse(`Course not found with id of ${req.params.id}`, 404),
+      );
+    }
+
     // routing 'api/v1/bootcamps/:bootcampId/courses
     if (req.params.bootcampId) {
       const bootcamp = await Bootcamp.findById(req.params.bootcampId);
@@ -194,25 +191,10 @@ export const deleteCourse: RequestHandler = asyncHandler(
           ),
         );
       }
-
-      // check if user owns bootcamp, if not, not allow to delete course
-      if (req.user?._id.equals(bootcamp.user) && req.user?.role !== "admin")
-        return next(
-          new ErrorResponse(
-            `User ${req.user?.id} is not authorized to delete course to bootcamp ${req.params.bootcampId}`,
-            401,
-          ),
-        );
-    }
-
-    if (!course) {
-      return next(
-        new ErrorResponse(`Course not found with id of ${req.params.id}`, 404),
-      );
     }
 
     // check if user owns course, if not, not allow to create courses
-    if (req.user?._id.equals(course.user) && req.user?.role !== "admin")
+    if (!req.user?._id.equals(course.user) && req.user?.role !== "admin")
       return next(
         new ErrorResponse(
           `User ${req.user?.id} is not authorized to delete course ${req.params.id}`,

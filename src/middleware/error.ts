@@ -13,7 +13,7 @@ const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   // mongoose bad objectId
   // if id has an invalid format, create a new error
   if (err.name === "CastError") {
-    const message = `Bootcamp not found with id of ${err.value}`;
+    const message = `Resource not found with id of ${err.value}`;
     error = new ErrorResponse(message, 404);
   }
 

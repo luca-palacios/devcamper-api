@@ -8,6 +8,7 @@ import colors from "colors";
 import Bootcamp from "./models/Bootcamp.js";
 import Course from "./models/Course.js";
 import { User } from "./models/User.js";
+import Review from "./models/Review.js";
 
 import path from "path";
 import { fileURLToPath } from "url";
@@ -38,12 +39,17 @@ const users = JSON.parse(
   fs.readFileSync(`${__dirName}/_data/users.json`, "utf-8"),
 );
 
+const reviews = JSON.parse(
+  fs.readFileSync(`${__dirName}/_data/reviews.json`, "utf-8"),
+);
+
 // import into DB
 const importData = async () => {
   try {
     await Bootcamp.create(bootcamps);
     await Course.create(courses);
     await User.create(users);
+    await Review.create(reviews);
     console.log("Data imported...".green.inverse);
     process.exit();
   } catch (err) {
@@ -56,6 +62,7 @@ const deleteData = async () => {
     await Bootcamp.deleteMany();
     await Course.deleteMany();
     await User.deleteMany();
+    await Review.deleteMany();
     console.log("Data deleted...".red.inverse);
     process.exit();
   } catch (err) {

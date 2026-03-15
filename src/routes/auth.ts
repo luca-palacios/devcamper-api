@@ -3,6 +3,7 @@ import {
   forgotPassword,
   getMe,
   loginUser,
+  logoutUser,
   registerUser,
   resetPassword,
   updateDetails,
@@ -17,6 +18,7 @@ const router = express.Router();
 // usually in 'login', 'logout', 'refresh', 'register'
 router.post("/register", registerUser);
 router.post("/login", loginUser);
+router.post("/logout", logoutUser);
 router.get("/me", protect, getMe);
 router.put("/details", protect, updateDetails);
 router.put("/password", protect, updatePassword);

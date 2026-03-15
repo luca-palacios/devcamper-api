@@ -12,6 +12,7 @@ import {
 
 // include other resource routers: 'course router'
 import courseRouter from "./courses.js";
+import reviewRouter from "./reviews.js";
 import advancedResults from "../middleware/advancedResults.js";
 import Bootcamp from "../models/Bootcamp.js";
 import { authorize, protect } from "../middleware/auth.js";
@@ -20,6 +21,7 @@ const router = express.Router();
 
 // re-routing into other resource router
 router.use("/:bootcampId/courses", courseRouter);
+router.use("/:bootcampId/reviews", reviewRouter);
 
 // routing of different resources considering controllers
 router

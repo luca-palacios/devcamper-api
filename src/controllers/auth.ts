@@ -24,7 +24,7 @@ export const registerUser: RequestHandler = asyncHandler(async (req, res) => {
   sendTokenResponse(user, 200, res);
 });
 
-// @desc    Login user
+// @desc    Log user in
 // @route   POST /api/v1/auth/login
 // @access  Public
 export const loginUser: RequestHandler = asyncHandler(
@@ -54,6 +54,19 @@ export const loginUser: RequestHandler = asyncHandler(
 
     //create token and send response
     sendTokenResponse(user, 200, res);
+  },
+);
+
+// @desc    Log user out
+// @route   POST /api/v1/auth/logout
+// @access  Private
+export const logoutUser: RequestHandler = asyncHandler(
+  async (req: AuthRequest, res) => {
+    res.clearCookie("token", {
+      httpOnly: true,
+    });
+
+    return res.status(200).json({ success: true, data: {} });
   },
 );
 
