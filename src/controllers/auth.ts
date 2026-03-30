@@ -6,6 +6,7 @@ import type { AuthRequest } from "../types/auth-request.js";
 import sendTokenResponse from "../utils/sendTokenResponse.js";
 import sendEmail from "../utils/sendEmail.js";
 import crypto, { type BinaryLike } from "crypto";
+import z, { ZodError } from "zod";
 
 // @desc    Register user
 // @route   POST /api/v1/auth/register
@@ -29,7 +30,15 @@ export const registerUser: RequestHandler = asyncHandler(async (req, res) => {
 // @access  Public
 export const loginUser: RequestHandler = asyncHandler(
   async (req: AuthRequest, res, next) => {
-    const { email, password } = req.body;
+    // using zod to sanitize entry data
+    // avoid malicious requests: NoSQL injections
+    const result = loginSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return next(new ErrorResponse("Invalid email or password", 400));
+    }
+
+    const { email, password } = result.data;
 
     // validate email & password
     if (!email || !password) {
@@ -218,3 +227,9 @@ export const resetPassword = asyncHandler(
     sendTokenResponse(user, 200, res);
   },
 );
+
+// define filter for login
+const loginSchema = z.object({
+  email: z.email("Invalid email"),
+  password: z.string().min(6),
+});

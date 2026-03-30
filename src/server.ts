@@ -1,21 +1,28 @@
 import "./utils/config.js";
 import express from "express";
-import bodyParser from "body-parser";
+import helmet from "helmet";
+import { xss } from "express-xss-sanitizer";
+import rateLimit from "express-rate-limit";
+import hpp from "hpp";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import connectDB from "./config/db.js";
+import fileUpload from "express-fileupload";
+import path from "node:path";
+import { fileURLToPath } from "url";
+
 import bootcamps from "./routes/bootcamps.js";
 import courses from "./routes/courses.js";
 import auth from "./routes/auth.js";
 import users from "./routes/users.js";
 import reviews from "./routes/reviews.js";
+
 import morgan from "morgan";
 import colors from "colors";
-import connectDB from "./config/db.js";
+
 import { Error as MongooseError } from "mongoose";
-import fileUpload from "express-fileupload";
-import path from "node:path";
-import { fileURLToPath } from "url";
 import errorHandler from "./middleware/error.js";
 import notFoundHandler from "./middleware/notFound.js";
-import cookieParser from "cookie-parser";
 
 const __fileName = fileURLToPath(import.meta.url);
 const __dirName = path.dirname(__fileName);
@@ -36,6 +43,29 @@ app.use(express.json());
 // use cookie-parser to read cookies in every request
 // it needs type for ts
 app.use(cookieParser());
+
+// helmet
+app.use(helmet());
+
+// express-xss-clean: avoid injection of html tags for attacks
+app.use(xss());
+
+// this is a limiter of requests
+const limiter = rateLimit({
+  windowMs: 10 * 60 * 1000, // 10 min
+  max: 100, // number of request in the time span
+  message: "Too many requests from this IP, please try later",
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use(limiter);
+
+// prevent hpp params pollution
+app.use(hpp());
+
+// cors: useful to allow api to receive requests out of its domain
+// set trusted domain that can connect to the api
+app.use(cors());
 
 // file uploading
 // make the file upload process easy just using POST through req.files
